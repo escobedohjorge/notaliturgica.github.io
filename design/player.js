@@ -2,8 +2,11 @@
 const API = 'https://uoaxkkzizphjhvrfunhz.supabase.co/functions/v1/audio-canto-web';
 // La ruta del QR abre la app; los enlaces compartidos se quedan en la web.
 const BASE_PUBLICA = 'https://escobedohjorge.github.io/notaliturgica.github.io/';
-function enlaceWeb(cantoId) {
-  const url = new URL('escuchar/', BASE_PUBLICA);
+function enlaceWeb(cantoId, archivo = null) {
+  const pagina = archivo && Object.hasOwn(PAGINAS_PORTADA, archivo)
+    ? 'escuchar/portada-' + PAGINAS_PORTADA[archivo] + '.html'
+    : 'escuchar/';
+  const url = new URL(pagina, BASE_PUBLICA);
   url.searchParams.set('id', cantoId);
   return url;
 }
@@ -13,6 +16,61 @@ function enlaceWeb(cantoId) {
 // ============================================================
 const PORTADA_DEFAULT = new URL('../design/player-cover.webp', location.href).href;
 const RUTA_IMAGENES = new URL('../assets/assets/images/', location.href);
+const PAGINAS_PORTADA = Object.freeze({
+  "aclamacion.jpeg": "aclamacion",
+  "agua.jpg": "agua",
+  "aleluya.jpg": "aleluya",
+  "ambon.jpg": "ambon",
+  "animacion.jpg": "animacion",
+  "antifona.jpeg": "antifona",
+  "ascension.jpg": "ascension",
+  "asuncion.jpg": "asuncion",
+  "bautizo.jpg": "bautizo",
+  "boda.jpg": "boda",
+  "ceniza.jpg": "ceniza",
+  "comunion.jpg": "comunion",
+  "confirmacion.jpg": "confirmacion",
+  "corazon.jpg": "corazon",
+  "cordero.jpg": "cordero",
+  "corpus.jpg": "corpus",
+  "cristorey.jpg": "cristorey",
+  "entrada.jpg": "entrada",
+  "funeral.jpg": "funeral",
+  "gaude.png": "gaude",
+  "gloria.jpg": "gloria",
+  "gregoriano.jpg": "gregoriano",
+  "guadalupe.jpg": "guadalupe",
+  "himno.jpg": "himno",
+  "honor.jpg": "honor",
+  "jueves.jpg": "jueves",
+  "latin.jpg": "latin",
+  "levantamiento.jpg": "levantamiento",
+  "noCantar.jpg": "no-cantar",
+  "nocantar.jpg": "no-catolicos",
+  "ofrenda.jpg": "ofrenda",
+  "ordenacion.jpg": "ordenacion",
+  "padre.jpg": "padre",
+  "palmas.jpg": "palmas",
+  "pascua.jpg": "pascua",
+  "pentecos.jpg": "pentecos",
+  "permitir.png": "permitir",
+  "piedad.png": "piedad",
+  "posada.jpg": "posada",
+  "pueblo.jpg": "pueblo",
+  "refle.jpg": "refle",
+  "reyes.jpg": "reyes",
+  "rosario.jpg": "rosario",
+  "salida.jpg": "salida",
+  "santa.jpg": "santa",
+  "santisimo.jpg": "santisimo",
+  "santo.jpg": "santo",
+  "santos.jpg": "santos",
+  "secuencia.jpg": "secuencia",
+  "serenata.jpg": "serenata",
+  "trans.jpg": "trans",
+  "trinidad.jpg": "trinidad",
+  "vierness.jpg": "vierness"
+});
 const IMAGEN_SUBESTRUCTURA = new Map(Object.entries({
   "levantamiento de cruz": "levantamiento.jpg",
   "villancicos": "posada.jpg",
@@ -143,6 +201,7 @@ const id = ids[0] || '';
 const validId = value => /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value));
 const idValido = ids.length === 1 && validId(id);
 let solicitud = 0;
+let portadaCompartida = null;
 const heights = [12,18,25,33,22,38,49,30,44,65,48,72,95,76,52,67,89,100,72,50,64,39,52,28,40,25,32,18,24,14,10];
 heights.forEach((h,i)=>{const bar=document.createElement('i');bar.style.setProperty('--h',h);bar.style.setProperty('--i',i);document.querySelector('.cover-wave').append(bar);});
 function say(msg,retry=false){$('estado').textContent=msg;$('estado').hidden=!msg;$('reintentar').hidden=!retry;}
@@ -186,12 +245,12 @@ if(idValido&&/Android/i.test(navigator.userAgent)){
 }
 $('buscar').addEventListener('submit',e=>{e.preventDefault();let value=$('enlace').value.trim();if(!validId(value)){try{const list=new URL(value).searchParams.getAll('id');value=list.length===1?list[0]:'';}catch{value='';}}if(!validId(value)){$('form-error').hidden=false;return;}location.href=enlaceWeb(value).href;});
 $('compartir').addEventListener('click',async()=>{
-  $('share-status').hidden=true;const url=enlaceWeb(id);
+  $('share-status').hidden=true;const url=enlaceWeb(id, portadaCompartida);
   try{if(navigator.share){await navigator.share({title:$('titulo').textContent,text:'Escucha este canto en Nota Litúrgica',url:url.href});return;}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);$('share-status').textContent='Enlace copiado.';$('share-status').hidden=false;return;}throw Error('clipboard');}
   catch(e){if(e.name==='AbortError'){return;}$('share-status').hidden=false;const field=document.createElement('input');field.value=url.href;field.readOnly=true;field.setAttribute('aria-label','Enlace del canto');field.style.cssText='width:100%;padding:8px;margin-top:8px';$('share-status').replaceChildren(document.createTextNode('Copia este enlace:'),field);field.focus();field.select();}
 });
 async function cargar(){
-  const actual=++solicitud;audio.pause();audio.removeAttribute('src');audio.load();$('reproductor').hidden=true;$('compartir').hidden=true;$('play-state').hidden=true;$('share-status').hidden=true;$('titulo').textContent='Escuchar canto';$('autor').hidden=true;
+  const actual=++solicitud;portadaCompartida=null;audio.pause();audio.removeAttribute('src');audio.load();$('reproductor').hidden=true;$('compartir').hidden=true;$('play-state').hidden=true;$('share-status').hidden=true;$('titulo').textContent='Escuchar canto';$('autor').hidden=true;
   $('portada-canto').src=PORTADA_DEFAULT;$('portada-canto').alt='Imagen ilustrativa de Nota Litúrgica';
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=null;}catch{}}
   if(!idValido){showSearch(true);say(ids.length?'El enlace no contiene un ID válido.':'Introduce el enlace o ID del canto.');return;}
@@ -203,6 +262,9 @@ async function cargar(){
     if(typeof data.audio!=='string'||!data.audio.trim()){say('Este canto no tiene audio disponible.');return;}
     const audioUrl=new URL(data.audio);if(audioUrl.protocol!=='https:'){throw Error('URL inválida');}
     audio.src=audioUrl.href;$('reproductor').hidden=false;$('compartir').hidden=false;$('play-state').hidden=false;updatePlaying();say('');
+    if (Object.hasOwn(data, 'estructura') || Object.hasOwn(data, 'subestructura')) {
+      portadaCompartida = obtenerImagenEstructura(data.estructura, data.subestructura);
+    }
     actualizarMediaSession(PORTADA_DEFAULT);
     cargarPortada(data, actual);
   }catch(e){if(actual===solicitud){say('No se pudo conectar con la biblioteca. Revisa tu conexión.',true);}}
