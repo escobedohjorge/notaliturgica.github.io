@@ -7,6 +7,134 @@ function enlaceWeb(cantoId) {
   url.searchParams.set('id', cantoId);
   return url;
 }
+// ============================================================
+// PORTADAS LITÚRGICAS — misma prioridad que HomeController de Flutter
+// GitHub Pages sirve las imágenes Flutter en assets/assets/images/.
+// ============================================================
+const PORTADA_DEFAULT = new URL('../design/player-cover.webp', location.href).href;
+const RUTA_IMAGENES = new URL('../assets/assets/images/', location.href);
+const IMAGEN_SUBESTRUCTURA = new Map(Object.entries({
+  "levantamiento de cruz": "levantamiento.jpg",
+  "villancicos": "posada.jpg",
+  "reyes magos": "reyes.jpg",
+  "ceniza": "ceniza.jpg",
+  "palmas": "palmas.jpg",
+  "jueves santo": "jueves.jpg",
+  "viernes santo": "vierness.jpg",
+  "sabado santo": "trans.jpg",
+  "santa cruz": "santa.jpg",
+  "8va pascua": "pascua.jpg",
+  "octava de pascua": "pascua.jpg",
+  "ascension": "ascension.jpg",
+  "pentecostes": "pentecos.jpg",
+  "trinidad": "trinidad.jpg",
+  "santisimo": "santisimo.jpg",
+  "reflexivos": "refle.jpg",
+  "himnos": "himno.jpg",
+  "aspersion": "agua.jpg",
+  "animacion": "animacion.jpg",
+  "bautizo": "bautizo.jpg",
+  "confirmacion": "confirmacion.jpg",
+  "exequias": "funeral.jpg",
+  "boda": "boda.jpg",
+  "vocacionales": "ordenacion.jpg",
+  "salmos": "ambon.jpg",
+  "aclamaciones": "aclamacion.jpeg",
+  "asuncion de maria": "asuncion.jpg",
+  "corpus christi": "corpus.jpg",
+  "guadalupanos": "guadalupe.jpg",
+  "mañanitas y serenata": "serenata.jpg",
+  "latin": "latin.jpg",
+  "mananitas y serenata": "serenata.jpg",
+  "sagrado corazon": "corazon.jpg",
+  "todos los santos": "santos.jpg",
+  "cristo rey": "cristorey.jpg",
+  "rosario": "rosario.jpg",
+  "gaudete": "gaude.png",
+  "cantos del pueblo, no liturgicos": "pueblo.jpg",
+  "transfiguracion": "trans.jpg",
+  "gregorianos": "gregoriano.jpg",
+  "cantos no catolicos": "nocantar.jpg"
+}));
+const IMAGEN_ESTRUCTURA = new Map(Object.entries({
+  "antifona entrada": "antifona.jpeg",
+  "antifona comunion": "antifona.jpeg",
+  "entrada": "entrada.jpg",
+  "entrad": "entrada.jpg",
+  "senor": "piedad.png",
+  "señor": "piedad.png",
+  "gloria": "gloria.jpg",
+  "honor y gloria": "honor.jpg",
+  "honor": "honor.jpg",
+  "aleluya": "aleluya.jpg",
+  "salmos": "ambon.jpg",
+  "salmo": "ambon.jpg",
+  "ofertorio": "ofrenda.jpg",
+  "ofrendas": "ofrenda.jpg",
+  "santo": "santo.jpg",
+  "padre nuestro": "padre.jpg",
+  "cordero": "cordero.jpg",
+  "cordero de dios": "cordero.jpg",
+  "comunion": "comunion.jpg",
+  "salida": "salida.jpg",
+  "final": "salida.jpg",
+  "no cantar": "noCantar.jpg",
+  "nocantar": "noCantar.jpg",
+  "secuencia": "secuencia.jpg",
+  "aclamacion": "aclamacion.jpeg"
+}));
+
+function normalizarEstructura(texto) {
+  return (typeof texto === 'string' ? texto : '')
+    .trim().toLowerCase().replace(/[áéíóúü]/g, letra => ({
+      'á':'a', 'é':'e', 'í':'i', 'ó':'o', 'ú':'u', 'ü':'u'
+    })[letra]);
+}
+
+function obtenerImagenEstructura(estructura, subestructura) {
+  const e = normalizarEstructura(estructura);
+  const s = normalizarEstructura(subestructura);
+  if (e && IMAGEN_SUBESTRUCTURA.has(s)) {
+    return IMAGEN_SUBESTRUCTURA.get(s);
+  }
+  return IMAGEN_ESTRUCTURA.get(e) || 'permitir.png';
+}
+
+function actualizarMediaSession(imagen) {
+  if (!('mediaSession' in navigator) || !('MediaMetadata' in window)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: $('titulo').textContent,
+      artist: $('autor').textContent || 'Nota Litúrgica',
+      artwork: [{src: imagen}]
+    });
+  } catch (_) { /* El navegador puede no admitir Media Session. */ }
+}
+
+function cargarPortada(data, version) {
+  const portada = $('portada-canto');
+  const archivo = obtenerImagenEstructura(data.estructura, data.subestructura);
+  // No bloquear el audio mientras se carga la portada; si falta, conservar
+  // la imagen general existente. Si la API antigua no devuelve categorías,
+  // mostrar la portada general hasta que se publique la Edge Function.
+  if (!Object.hasOwn(data, 'estructura') &&
+      !Object.hasOwn(data, 'subestructura')) return;
+  const url = new URL(archivo, RUTA_IMAGENES).href;
+  const imagen = new Image();
+  imagen.onload = () => {
+    if (version !== solicitud) return;
+    portada.src = url;
+    portada.alt = 'Imagen litúrgica de ' +
+      (normalizarEstructura(data.subestructura) && archivo === IMAGEN_SUBESTRUCTURA.get(normalizarEstructura(data.subestructura))
+        ? data.subestructura : data.estructura || 'Nota Litúrgica');
+    actualizarMediaSession(url);
+  };
+  imagen.onerror = () => {
+    if (version === solicitud) console.warn('Portada no disponible:', archivo);
+  };
+  imagen.src = url;
+}
+
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 const card = document.querySelector('.player-card');
@@ -64,6 +192,8 @@ $('compartir').addEventListener('click',async()=>{
 });
 async function cargar(){
   const actual=++solicitud;audio.pause();audio.removeAttribute('src');audio.load();$('reproductor').hidden=true;$('compartir').hidden=true;$('play-state').hidden=true;$('share-status').hidden=true;$('titulo').textContent='Escuchar canto';$('autor').hidden=true;
+  $('portada-canto').src=PORTADA_DEFAULT;$('portada-canto').alt='Imagen ilustrativa de Nota Litúrgica';
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=null;}catch{}}
   if(!idValido){showSearch(true);say(ids.length?'El enlace no contiene un ID válido.':'Introduce el enlace o ID del canto.');return;}
   showSearch(false);say('Buscando audio…');const abort=new AbortController();const timer=setTimeout(()=>abort.abort(),12000);
   try{
@@ -73,7 +203,8 @@ async function cargar(){
     if(typeof data.audio!=='string'||!data.audio.trim()){say('Este canto no tiene audio disponible.');return;}
     const audioUrl=new URL(data.audio);if(audioUrl.protocol!=='https:'){throw Error('URL inválida');}
     audio.src=audioUrl.href;$('reproductor').hidden=false;$('compartir').hidden=false;$('play-state').hidden=false;updatePlaying();say('');
-    if('mediaSession' in navigator&&'MediaMetadata' in window){try{navigator.mediaSession.metadata=new MediaMetadata({title:$('titulo').textContent,artist:$('autor').textContent||'Nota Litúrgica',artwork:[{src:new URL('../design/player-cover.webp',location.href).href,sizes:'600x600',type:'image/webp'}]});}catch{}}
+    actualizarMediaSession(PORTADA_DEFAULT);
+    cargarPortada(data, actual);
   }catch(e){if(actual===solicitud){say('No se pudo conectar con la biblioteca. Revisa tu conexión.',true);}}
   finally{clearTimeout(timer);}
 }
