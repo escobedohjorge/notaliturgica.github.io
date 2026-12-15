@@ -1,5 +1,12 @@
 'use strict';
 const API = 'https://uoaxkkzizphjhvrfunhz.supabase.co/functions/v1/audio-canto-web';
+// La ruta del QR abre la app; los enlaces compartidos se quedan en la web.
+const BASE_PUBLICA = 'https://escobedohjorge.github.io/notaliturgica.github.io/';
+function enlaceWeb(cantoId) {
+  const url = new URL('escuchar/', BASE_PUBLICA);
+  url.searchParams.set('id', cantoId);
+  return url;
+}
 const $ = id => document.getElementById(id);
 const audio = $('audio');
 const card = document.querySelector('.player-card');
@@ -46,12 +53,12 @@ audio.addEventListener('playing',()=>say(''));
 audio.addEventListener('error',()=>{if(audio.getAttribute('src')){say('No se pudo reproducir el audio.',true);}});
 $('custom-player').hidden=false;audio.controls=false;audio.hidden=true;
 if(idValido&&/Android/i.test(navigator.userAgent)){
-  const fallback='https://escobedohjorge.github.io/notaliturgica.github.io/canto/?id='+encodeURIComponent(id);
+  const fallback=enlaceWeb(id).href;
   $('abrirApp').href='intent://escobedohjorge.github.io/notaliturgica.github.io/canto/?id='+encodeURIComponent(id)+'#Intent;scheme=https;package=com.notaliturgica.dev;S.browser_fallback_url='+encodeURIComponent(fallback)+';end';$('abrirApp').hidden=false;
 }
-$('buscar').addEventListener('submit',e=>{e.preventDefault();let value=$('enlace').value.trim();if(!validId(value)){try{const list=new URL(value).searchParams.getAll('id');value=list.length===1?list[0]:'';}catch{value='';}}if(!validId(value)){$('form-error').hidden=false;return;}location.href='./?id='+encodeURIComponent(value);});
+$('buscar').addEventListener('submit',e=>{e.preventDefault();let value=$('enlace').value.trim();if(!validId(value)){try{const list=new URL(value).searchParams.getAll('id');value=list.length===1?list[0]:'';}catch{value='';}}if(!validId(value)){$('form-error').hidden=false;return;}location.href=enlaceWeb(value).href;});
 $('compartir').addEventListener('click',async()=>{
-  $('share-status').hidden=true;const url=new URL('./',location.href);url.searchParams.set('id',id);
+  $('share-status').hidden=true;const url=enlaceWeb(id);
   try{if(navigator.share){await navigator.share({title:$('titulo').textContent,text:'Escucha este canto en Nota Litúrgica',url:url.href});return;}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);$('share-status').textContent='Enlace copiado.';$('share-status').hidden=false;return;}throw Error('clipboard');}
   catch(e){if(e.name==='AbortError'){return;}$('share-status').hidden=false;const field=document.createElement('input');field.value=url.href;field.readOnly=true;field.setAttribute('aria-label','Enlace del canto');field.style.cssText='width:100%;padding:8px;margin-top:8px';$('share-status').replaceChildren(document.createTextNode('Copia este enlace:'),field);field.focus();field.select();}
 });
