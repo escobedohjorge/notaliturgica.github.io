@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Escuchar canto | Nota Litúrgica</title>
+
+    <meta name="theme-color" content="#183D35">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(145deg, #102F29, #245D50);
+            color: white;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 390px;
+            padding: 36px 26px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 48px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin: 0 0 10px;
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #D3E5DF;
+        }
+
+        .button {
+            display: block;
+            margin-top: 25px;
+            padding: 17px;
+            border-radius: 14px;
+            background: #E8D2A4;
+            color: #183D35;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            opacity: 0.65;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="card">
+
+        <div class="icon">♫</div>
+
+        <h1>Nota Litúrgica</h1>
+
+        <p>
+            Escucha el audio de este canto y descubre
+            nuestra biblioteca de cantos para la liturgia.
+        </p>
+
+        <p>
+            Descarga o actualiza la aplicación
+            para continuar.
+        </p>
+
+        <a class="button"
+           href="https://play.google.com/store/apps/details?id=com.notaliturgica.dev">
+            Descargar en Google Play
+        </a>
+
+        <p style="font-size:12px;">
+            Después de instalar la aplicación,
+            vuelve a escanear el código QR.
+        </p>
+
+        <div class="footer">
+            NOTA LITÚRGICA
+        </div>
+
+    </main>
+
+    <script>
+        const esAndroid = /Android/i.test(navigator.userAgent);
+
+        if (esAndroid) {
+            setTimeout(() => {
+                window.location.replace(
+                    "https://play.google.com/store/apps/details?id=com.notaliturgica.dev"
+                );
+            }, 2500);
+        }
+    </script>
+
+</body>
+</html>
