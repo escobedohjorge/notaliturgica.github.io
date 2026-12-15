@@ -1,123 +1,92 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Escuchar canto | Nota Litúrgica</title>
-
-    <meta name="theme-color" content="#183D35">
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100dvh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(145deg, #102F29, #245D50);
-            color: white;
-        }
-
-        .card {
-            width: 100%;
-            max-width: 390px;
-            padding: 36px 26px;
-            border-radius: 28px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            text-align: center;
-        }
-
-        .icon {
-            font-size: 48px;
-            margin-bottom: 18px;
-        }
-
-        h1 {
-            font-size: 27px;
-            margin: 0 0 10px;
-        }
-
-        p {
-            font-size: 15px;
-            line-height: 1.7;
-            color: #D3E5DF;
-        }
-
-        .button {
-            display: block;
-            margin-top: 25px;
-            padding: 17px;
-            border-radius: 14px;
-            background: #E8D2A4;
-            color: #183D35;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .footer {
-            margin-top: 25px;
-            font-size: 11px;
-            letter-spacing: 2px;
-            opacity: 0.65;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153c33">
+<title>Escuchar canto | Nota Litúrgica</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#326357,#102d28 75%);color:#fff;font:16px/1.55 system-ui,sans-serif} main{width:100%;max-width:440px;background:#ffffff0d;border:1px solid #ffffff26;border-radius:28px;padding:28px;box-shadow:0 24px 75px #0003;text-align:center} .brand{font-size:12px;letter-spacing:2px;font-weight:700;color:#e8d2a4} .art{width:88px;height:88px;border-radius:25px;margin:22px auto 16px;background:#e8d2a419;color:#e8d2a4;display:grid;place-items:center} .art svg{width:42px;height:42px} h1{font-size:27px;line-height:1.2;margin:12px 0 5px;overflow-wrap:anywhere} p{color:#d2e4de;margin:8px 0} .small{font-size:13px} .player{margin:24px 0;padding:17px 12px;background:#102d2880;border:1px solid #ffffff1c;border-radius:19px} .label{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#e8d2a4;margin:0 0 12px;font-weight:700} audio{width:100%;display:block} button,a{font:inherit} .btn{display:block;width:100%;padding:14px 12px;border-radius:13px;text-decoration:none;font-weight:700;border:1px solid transparent;cursor:pointer} .primary{background:#e8d2a4;color:#153c33}.secondary{background:transparent;border-color:#ffffff45;color:white;margin-top:10px} button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px} .divider{height:1px;background:#ffffff20;margin:22px 0} [hidden]{display:none!important} footer{color:#c4d7d0;font-size:12px;margin-top:20px}
+</style>
 </head>
-
 <body>
-
-    <main class="card">
-
-        <div class="icon">♫</div>
-
-        <h1>Nota Litúrgica</h1>
-
-        <p>
-            Escucha el audio de este canto y descubre
-            nuestra biblioteca de cantos para la liturgia.
-        </p>
-
-        <p>
-            Descarga o actualiza la aplicación
-            para continuar.
-        </p>
-
-        <a class="button"
-           href="https://play.google.com/store/apps/details?id=com.notaliturgica.dev">
-            Descargar en Google Play
-        </a>
-
-        <p style="font-size:12px;">
-            Después de instalar la aplicación,
-            vuelve a escanear el código QR.
-        </p>
-
-        <div class="footer">
-            NOTA LITÚRGICA
-        </div>
-
-    </main>
-
-    <script>
-        const esAndroid = /Android/i.test(navigator.userAgent);
-
-        if (esAndroid) {
-            setTimeout(() => {
-                window.location.replace(
-                    "https://play.google.com/store/apps/details?id=com.notaliturgica.dev"
-                );
-            }, 2500);
-        }
-    </script>
-
+<main>
+<div class="brand">NOTA LITÚRGICA</div>
+<div class="art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg></div>
+<h1 id="titulo">Escuchar canto</h1>
+<p id="autor" hidden></p>
+<p id="estado" role="status" aria-live="polite">Buscando el audio principal…</p>
+<section class="player" id="reproductor" hidden aria-label="Reproductor de audio principal">
+<p class="label">Audio principal · Reproductor web</p>
+<audio id="audio" controls preload="metadata"></audio>
+</section>
+<button id="reintentar" type="button" class="btn secondary" hidden>Volver a intentar</button>
+<div class="divider"></div>
+<p class="small">Disfruta también las letras, acordes, partituras y herramientas para tu coro dentro de Nota Litúrgica.</p>
+<a class="btn primary" href="https://play.google.com/store/apps/details?id=com.notaliturgica.dev">Descargar en Google Play</a>
+<a id="abrirApp" class="btn secondary" hidden>Abrir en la aplicación</a>
+<footer>Escucha desde tu navegador, sin instalar la app.</footer>
+</main>
+<script>
+// Reemplaza solamente TU_PROJECT_REF por el identificador de tu proyecto Supabase.
+const API = 'https://TU_PROJECT_REF.supabase.co/functions/v1/audio-canto-web';
+const $ = id => document.getElementById(id);
+const ids = new URL(location.href).searchParams.getAll('id');
+const id = ids[0] || '';
+const idValido = ids.length === 1 && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
+let solicitud = 0;
+if (idValido && /Android/i.test(navigator.userAgent)) {
+  const app = $('abrirApp');
+  const fallback = 'https://escobedohjorge.github.io/notaliturgica.github.io/canto/?id=' + encodeURIComponent(id);
+  app.href = 'intent://escobedohjorge.github.io/notaliturgica.github.io/canto/?id=' + encodeURIComponent(id) + '#Intent;scheme=https;package=com.notaliturgica.dev;S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+  app.hidden = false;
+}
+async function cargar() {
+  const actual = ++solicitud;
+  $('audio').pause();
+  $('audio').removeAttribute('src');
+  $('audio').load();
+  $('reproductor').hidden = true;
+  $('reintentar').hidden = true;
+  $('estado').hidden = false;
+  $('estado').textContent = 'Buscando el audio principal…';
+  if (!idValido) { $('estado').textContent = 'El enlace no contiene un ID de canto válido.'; return; }
+  if (API.includes('TU_PROJECT_REF')) { $('estado').textContent = 'El reproductor web aún está en configuración.'; return; }
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 12000);
+  try {
+    const url = new URL(API);
+    url.searchParams.set('id', id);
+    const res = await fetch(url, {signal: abort.signal, cache: 'no-store'});
+    const data = await res.json();
+    if (actual !== solicitud) return;
+    if (!res.ok) {
+      $('estado').textContent = data.error || 'El canto no está disponible.';
+      $('reintentar').hidden = res.status < 500;
+      return;
+    }
+    const audioUrl = new URL(data.audio);
+    if (audioUrl.protocol !== 'https:') throw Error('URL inválida');
+    $('titulo').textContent = data.nombre || 'Canto litúrgico';
+    $('autor').textContent = data.autor || '';
+    $('autor').hidden = !data.autor;
+    $('audio').src = audioUrl.href;
+    $('reproductor').hidden = false;
+    $('estado').hidden = true;
+  } catch (e) {
+    if (actual !== solicitud) return;
+    $('estado').textContent = 'No se pudo conectar con la biblioteca. Revisa tu conexión.';
+    $('reintentar').hidden = false;
+  } finally { clearTimeout(timer); }
+}
+$('audio').addEventListener('error', () => {
+  if (!$('audio').getAttribute('src')) return;
+  $('estado').textContent = 'No se pudo reproducir el archivo. Intenta recargar el audio.';
+  $('estado').hidden = false;
+  $('reintentar').hidden = false;
+});
+$('reintentar').addEventListener('click', cargar);
+cargar();
+</script>
 </body>
 </html>
