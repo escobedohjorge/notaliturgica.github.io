@@ -23,13 +23,13 @@
 <button id="reintentar" type="button" class="btn secondary" hidden>Volver a intentar</button>
 <div class="divider"></div>
 <p class="small">Disfruta también las letras, acordes, partituras y herramientas para tu coro dentro de Nota Litúrgica.</p>
-<a class="btn primary" href="https://play.google.com/store/apps/details?id=com.notaliturgica.dev">Descargar en Google Play</a>
-<a id="abrirApp" class="btn secondary" hidden>Abrir en la aplicación</a>
+<a id="abrirApp" class="btn secondary" hidden>Abrir en Nota Litúrgica</a>
+<a class="btn primary" style="margin-top:10px" href="https://play.google.com/store/apps/details?id=com.notaliturgica.dev">Descargar en Google Play</a>
 <footer>Escucha desde tu navegador, sin instalar la app.</footer>
 </main>
 <script>
-// Reemplaza solamente TU_PROJECT_REF por el identificador de tu proyecto Supabase.
-const API = 'https://TU_PROJECT_REF.supabase.co/functions/v1/audio-canto-web';
+// Endpoint público de audio de Nota Litúrgica.
+const API = 'https://uoaxkkzizphjhvrfunhz.supabase.co/functions/v1/audio-canto-web';
 const $ = id => document.getElementById(id);
 const ids = new URL(location.href).searchParams.getAll('id');
 const id = ids[0] || '';
@@ -51,17 +51,21 @@ async function cargar() {
   $('estado').hidden = false;
   $('estado').textContent = 'Buscando el audio principal…';
   if (!idValido) { $('estado').textContent = 'El enlace no contiene un ID de canto válido.'; return; }
-  if (API.includes('TU_PROJECT_REF')) { $('estado').textContent = 'El reproductor web aún está en configuración.'; return; }
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), 12000);
   try {
     const url = new URL(API);
     url.searchParams.set('id', id);
     const res = await fetch(url, {signal: abort.signal, cache: 'no-store'});
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (actual !== solicitud) return;
     if (!res.ok) {
-      $('estado').textContent = data.error || 'El canto no está disponible.';
+      const mensaje = res.status === 401 || res.status === 403
+        ? 'El acceso público al reproductor no está habilitado.'
+        : (res.status === 404 && !data.error)
+          ? 'El servicio de audio web no está disponible.'
+          : data.error || 'No se pudo cargar el canto.';
+      $('estado').textContent = mensaje;
       $('reintentar').hidden = res.status < 500;
       return;
     }
